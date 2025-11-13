@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LMS — Account</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav"><div class="row" id="app-nav"></div></nav>
+
+  <main class="container">
+    <section class="card">
+      <h3>Account</h3>
+      <p class="muted" id="email">Signed in as —</p>
+      <button class="btn" id="clear">Clear local data</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    requireAuth();
+    renderNav('acct');
+    const u = JSON.parse(localStorage.getItem('user')||'{}');
+    q('#email').textContent = 'Signed in as ' + (u.email||'—');
+    q('#clear').onclick = () => {
+      localStorage.removeItem('enrolled');
+      COURSES.forEach(c => localStorage.removeItem(progressKey(c.id)));
+      alert('Local enrollments and progress cleared.');
+    };
+  </script>
+</body>
+</html>

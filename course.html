@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LMS — Course (YouTube)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav"><div class="row" id="app-nav"></div></nav>
+
+  <main class="container">
+    <section class="card" style="margin-bottom:12px">
+      <h2 id="title">Loading…</h2>
+      <p id="desc" class="muted"></p>
+      <div class="muted" id="meta"></div>
+    </section>
+
+    <section class="card player">
+      <div id="yt-wrap">
+        <div id="ytplayer"></div>
+      </div>
+      <div id="controls">
+        <button id="play"  class="btn">Play</button>
+        <button id="pause" class="btn">Pause</button>
+        <button id="mute"  class="btn">Mute</button>
+        <input id="seek" type="range" min="0" max="100" value="0">
+        <span id="time" class="muted">0:00</span>
+      </div>
+      <div style="margin-top:12px">
+        <h3>Syllabus</h3>
+        <ol id="syllabus"></ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    requireAuth();
+    renderNav('course');
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const course = COURSES.find(function(c){ return c.id === id; }) || COURSES[0];
+
+    q('#title').textContent = course.title;
+    q('#desc').textContent = course.desc;
+    q('#meta').textContent = course.tag + ' • ~' + course.mins + ' min';
+    if (!isEnrolled(course.id)) enroll(course.id);
+
+    var ol = q('#syllabus'); ol.innerHTML = '';
+    (course.syllabus || []).forEach(function(item){
+      var li = document.createElement('li'); li.textContent = item; ol.appendChild(li);
+    });
+
+    var ORIGIN = location.origin;
+    var key = progressKey(course.id);
+    var saved = Number(localStorage.getItem(key) || 0);
+    var player, saveTimer, dur = 0;
+
+    function fmt(s){
+      s = Math.max(0, Math.floor(s));
+      var m = Math.floor(s/60);
+      var ss = String(s % 60); if (ss.length < 2) ss = '0' + ss;
+      return m + ':' + ss;
+    }
+
+    function onPlayerReady(){
+      dur = player.getDuration();
+      if (saved > 3) player.seekTo(saved, true);
+      startSeekLoop();
+    }
+    function onStateChange(e){
+      if (e.data === YT.PlayerState.PLAYING){
+        startSeekLoop();
+      } else {
+        stopSeekLoop();
+      }
+    }
+    function startSeekLoop(){
+      stopSeekLoop();
+      saveTimer = setInterval(function(){
+        var t = Math.floor(player.getCurrentTime());
+        localStorage.setItem(key, String(t));
+        if (dur <= 0) dur = player.getDuration() || 0;
+        var pct = dur ? (t/dur*100) : 0;
+        var slider = q('#seek');
+        slider.value = pct;
+        q('#time').textContent = fmt(t);
+      }, 500);
+    }
+    function stopSeekLoop(){
+      if (saveTimer){ clearInterval(saveTimer); saveTimer = null; }
+    }
+    function mount(){
+      player = new YT.Player('ytplayer', {
+        width: '100%',
+        videoId: course.youtubeId,
+        playerVars: { controls:0, modestbranding:1, rel:0, iv_load_policy:3, origin: ORIGIN, playsinline:1 },
+        events: { 'onReady': onPlayerReady, 'onStateChange': onStateChange }
+      });
+    }
+    var tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api";
+    document.body.appendChild(tag);
+    window.onYouTubeIframeAPIReady = mount;
+
+    q('#play').onclick = function(){ if (player) player.playVideo(); };
+    q('#pause').onclick = function(){ if (player) player.pauseVideo(); };
+    q('#mute').onclick = function(){
+      if (!player) return;
+      if (player.isMuted()){ player.unMute(); q('#mute').textContent = 'Mute'; }
+      else { player.mute(); q('#mute').textContent = 'Unmute'; }
+    };
+    q('#seek').oninput = function(e){
+      if (!player || !dur) return;
+      var val = Number(e.target.value) || 0;
+      var t = (val/100) * dur;
+      player.seekTo(t, true);
+    };
+  </script>
+</body>
+</html>

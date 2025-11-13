@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LMS — My Courses</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav"><div class="row" id="app-nav"></div></nav>
+
+  <main class="container">
+    <h2>My Courses</h2>
+    <section class="card">
+      <table class="table" id="table">
+        <thead><tr><th>Title</th><th>Tag</th><th>Progress</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    requireAuth();
+    renderNav('my');
+    const tbody = q('#table tbody'); tbody.innerHTML='';
+    const enrolled = new Set(JSON.parse(localStorage.getItem('enrolled')||'[]'));
+    const mine = COURSES.filter(function(c){ return enrolled.has(c.id); });
+    if (!mine.length){
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="4" class="muted">No enrollments yet. Enroll from Home.</td>';
+      tbody.appendChild(tr);
+    } else {
+      mine.forEach(function(c){
+        const sec = Number(localStorage.getItem(progressKey(c.id))||0);
+        const pct = Math.min(100, Math.round((sec/(c.mins*60))*100));
+        const tr = document.createElement('tr');
+        tr.innerHTML = ''
+          + '<td>' + c.title + '</td>'
+          + '<td>' + c.tag + '</td>'
+          + '<td>'
+          +   '<div class="progress"><span style="width:' + pct + '%"></span></div>'
+          +   '<small class="muted">' + pct + '%</small>'
+          + '</td>'
+          + '<td><a class="btn" href="course.html?id=' + c.id + '">Open</a></td>';
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>

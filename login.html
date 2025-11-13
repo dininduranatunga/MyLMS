@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LMS — Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav"><div class="row" id="app-nav"></div></nav>
+
+  <main class="container center">
+    <section class="card login">
+      <h2>Sign in</h2>
+      <p class="muted">Enter your email to continue.</p>
+      <label>Email</label>
+      <input id="email" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)" placeholder="you@example.com">
+      <button id="go" class="btn primary" style="margin-top:10px">Continue</button>
+      <p id="err" class="muted" style="display:none;color:#ff8b8b">Please enter a valid email.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    const email = document.getElementById('email');
+    const btn = document.getElementById('go');
+    const err = document.getElementById('err');
+    btn.onclick = () => {
+      const v = (email.value||'').trim();
+      if (!v || !v.includes('@')){ err.style.display='block'; return; }
+      localStorage.setItem('user', JSON.stringify({email:v}));
+      location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

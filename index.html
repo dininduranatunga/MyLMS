@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LMS — Home (YouTube)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav"><div class="row" id="app-nav"></div></nav>
+
+  <main class="container">
+    <h2 style="margin:6px 0 12px">Courses (YouTube)</h2>
+    <section id="grid" class="grid"></section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    requireAuth();
+    renderNav('home');
+    const grid = q('#grid');
+    grid.innerHTML = '';
+    COURSES.forEach(function(c){
+      const wrap = document.createElement('article');
+      wrap.className = 'card';
+      wrap.innerHTML = ''
+        + '<div class="thumb"><span class="badge">YouTube</span></div>'
+        + '<div class="title">' + c.title + '</div>'
+        + '<p class="muted">' + c.desc + '</p>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center">'
+        +   '<div class="muted">' + c.tag + ' • ~' + c.mins + ' min</div>'
+        +   '<div class="price">' + (c.price ? ('LKR ' + c.price.toFixed(2)) : 'Free') + '</div>'
+        + '</div>'
+        + '<div style="margin-top:8px;display:flex;gap:8px">'
+        +   '<a class="btn" href="course.html?id=' + c.id + '">' + (isEnrolled(c.id) ? 'Continue' : 'Preview') + '</a>'
+        +   (isEnrolled(c.id) ? '' : '<a class="btn primary" data-enroll>Enroll</a>')
+        + '</div>';
+      const enrollBtn = wrap.querySelector('[data-enroll]');
+      if (enrollBtn){
+        enrollBtn.addEventListener('click', function(e){
+          e.preventDefault(); enroll(c.id); location.href = 'course.html?id=' + c.id;
+        });
+      }
+      grid.appendChild(wrap);
+    });
+  </script>
+</body>
+</html>
